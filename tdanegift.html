@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>For T'Dane</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --hot: #ff2d7a;
+    --hot-deep: #e0005c;
+    --pink: #ffb6d9;
+    --pink-light: #ffe3f0;
+    --redpink: #ff4d6d;
+    --deepredpink: #d6174f;
+    --black: #1a1a1a;
+    --white: #ffffff;
+    --yellow: #ffe066;
+    --shadow: 6px 6px 0 var(--black);
+    --shadow-sm: 4px 4px 0 var(--black);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    height:100%;
+    overflow:hidden;
+    font-family:'Baloo 2', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    user-select:none;
+  }
+  h1,h2,h3,.title{
+    font-family:'Luckiest Guy', cursive;
+    -webkit-text-stroke: 2px var(--black);
+    paint-order: stroke fill;
+    letter-spacing: 1px;
+  }
+  button{font-family:inherit; border:none; cursor:pointer; background:none;}
+
+  .stage{
+    position:fixed; inset:0;
+    overflow:hidden;
+  }
+
+  .page{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding: 30px 20px 90px;
+    opacity:0; pointer-events:none;
+    transform: translateY(40px) scale(0.96);
+    transition: opacity .5s ease, transform .5s ease;
+    background-size: 28px 28px;
+    text-align:center;
+  }
+  .page.active{
+    opacity:1; pointer-events:auto;
+    transform: translateY(0) scale(1);
+    z-index:2;
+  }
+
+  /* halftone texture backgrounds via radial-gradient dot pattern */
+  .page::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: radial-gradient(rgba(0,0,0,0.06) 2px, transparent 2px);
+    background-size: 18px 18px;
+    pointer-events:none;
+    z-index:0;
+  }
+  .page > *{ position:relative; z-index:1; }
+
+  #page1{ background: var(--pink-light); }
+  #page2{ background: var(--yellow); }
+  #page3{ background: var(--pink); }
+  #page4{ background: #c9f0ff; }
+  #page5{ background: var(--deepredpink); }
+
+  .pow{
+    position:absolute;
+    font-family:'Luckiest Guy', cursive;
+    color: var(--yellow);
+    -webkit-text-stroke: 2px var(--black);
+    opacity:0.9;
+    transform: rotate(-12deg);
+    pointer-events:none;
+    text-shadow: var(--shadow-sm);
+    z-index:0;
+  }
+
+  /* progress dots */
+  .dots{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
+    display:flex; gap:10px; z-index:50;
+  }
+  .dots span{
+    width:12px; height:12px; border-radius:50%;
+    background: var(--white); border:2px solid var(--black);
+    transition: background .3s, transform .3s;
+    cursor:pointer;
+  }
+  .dots span.on{ background: var(--hot); transform:scale(1.25); }
+
+  /* ===== PAGE 1 : ENVELOPE ===== */
+  .envelope-wrap{
+    display:flex; flex-direction:column; align-items:center; gap:28px;
+  }
+  .envelope{
+    position:relative;
+    width: min(320px, 78vw);
+    height: 220px;
+    cursor:pointer;
+    animation: floaty 3.4s ease-in-out infinite;
+  }
+  @keyframes floaty{
+    0%,100%{ transform: translateY(0) rotate(-1deg); }
+    50%{ transform: translateY(-10px) rotate(1deg); }
+  }
+  .envelope:hover{ animation-play-state: paused; }
+  .envelope-body{
+    position:absolute; bottom:0; left:0; right:0; height:150px;
+    background: var(--white);
+    border: 4px solid var(--black);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    z-index:1;
+  }
+  .envelope-flap{
+    position:absolute; top:0; left:0; right:0; height:0; width:0;
+    border-left: 160px solid transparent;
+    border-right: 160px solid transparent;
+    border-top: 56px solid var(--redpink);
+    filter: drop-shadow(0 4px 0 var(--black));
+    z-index:3;
+  }
+  .envelope-flap::after{
+    content:""; position:absolute; top:-56px; left:-160px;
+    width:320px; height:56px;
+    border: 4px solid var(--black);
+    border-bottom:none;
+    clip-path: polygon(0 0, 50% 100%, 100% 0);
+    box-sizing:border-box;
+  }
+  .letter{
+    position:absolute;
+    left:50%; top:62px;
+    transform: translateX(-50%);
+    width: 76%;
+    height: 150px;
+    background: var(--white);
+    border: 4px solid var(--black);
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+    z-index:2;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap: 8px;
+    padding: 14px;
+    transition: transform .35s ease;
+  }
+  .envelope:hover .letter{ transform: translateX(-50%) translateY(-18px) rotate(-2deg); }
+  .envelope.pressing .letter{ transform: translateX(-50%) translateY(-26px) rotate(0deg); }
+  .letter .to{
+    font-size: 0.85rem; color: var(--hot-deep); font-weight:700;
+  }
+  .letter .msg{
+    font-size: 1.05rem; font-weight:700; color: var(--black);
+    line-height:1.25;
+    transition: opacity .25s ease;
+  }
+
+  .hold-ring{
+    position:absolute; bottom:-14px; left:50%; transform:translateX(-50%);
+    width:40px; height:40px;
+    z-index:4;
+    opacity:0;
+    transition: opacity .2s ease;
+  }
+  .envelope.pressing .hold-ring{ opacity:1; }
+  .hold-ring svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .hold-ring circle{ fill:none; stroke-width:5; }
+  .hold-ring .track{ stroke: rgba(0,0,0,0.15); }
+  .hold-ring .fill{ stroke: var(--hot); stroke-linecap:round; stroke-dasharray:110; stroke-dashoffset:110; }
+
+  .hint{
+    font-weight:700; color: var(--hot-deep); font-size:.95rem;
+    opacity:.85;
+  }
+
+  .btn{
+    font-family:'Baloo 2', sans-serif; font-weight:800;
+    background: var(--hot);
+    color: var(--white);
+    padding: 14px 30px;
+    border-radius: 50px;
+    border: 4px solid var(--black);
+    box-shadow: var(--shadow-sm);
+    font-size: 1.1rem;
+    transition: transform .15s ease, box-shadow .15s ease, opacity .3s ease;
+    opacity:0; transform: translateY(14px) scale(.9); pointer-events:none;
+  }
+  .btn.show{ opacity:1; transform: translateY(0) scale(1); pointer-events:auto; }
+  .btn:active{ transform: translateY(2px) scale(.97); box-shadow: 2px 2px 0 var(--black); }
+  .btn:disabled{ opacity:.4; pointer-events:none; }
+
+  /* ===== PAGE 2 : MOOD ===== */
+  .mood-grid{
+    display:grid; grid-template-columns: repeat(2, 1fr);
+    gap:18px; max-width: 460px; width:100%; margin: 26px 0 30px;
+  }
+  .mood-card{
+    background: var(--white);
+    border: 4px solid var(--black);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    padding: 20px 10px;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    cursor:pointer;
+    transition: transform .18s ease, box-shadow .18s ease, background .2s ease;
+  }
+  .mood-card:hover{ transform: translateY(-6px) rotate(-2deg) scale(1.04); }
+  .mood-card .emoji{ font-size:2.1rem; }
+  .mood-card .label{ font-weight:700; font-size:.92rem; color:var(--black); }
+  .mood-card.selected{
+    background: var(--hot);
+    transform: translateY(-4px) rotate(2deg) scale(1.06);
+    box-shadow: 6px 6px 0 var(--hot-deep);
+  }
+  .mood-card.selected .label{ color:var(--white); }
+
+  /* ===== PAGE 3 : SCRATCH CARDS ===== */
+  .scratch-row{
+    display:flex; flex-wrap:wrap; justify-content:center; gap:20px;
+    margin: 20px 0 30px;
+  }
+  .scratch-card{
+    position:relative;
+    width: 150px; height: 190px;
+    border-radius: 16px;
+    border: 4px solid var(--black);
+    box-shadow: var(--shadow-sm);
+    background: var(--white);
+    overflow:hidden;
+  }
+  .scratch-prize{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    padding: 14px;
+    font-weight:800; font-size:.92rem; color: var(--hot-deep);
+    text-align:center; line-height:1.2;
+    background: linear-gradient(135deg, #fff, #ffe3f0);
+  }
+  .scratch-canvas{
+    position:absolute; inset:0; cursor: grab;
+    touch-action:none;
+  }
+  .scratch-hint{
+    position:absolute; bottom:6px; left:0; right:0;
+    text-align:center; font-size:.7rem; font-weight:700;
+    color: rgba(255,255,255,.85);
+    pointer-events:none;
+    animation: bounce-hint 1.4s ease-in-out infinite;
+  }
+  @keyframes bounce-hint{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-4px);} }
+  .scratch-card.done .scratch-canvas{ display:none; }
+
+  /* ===== PAGE 4 : BATTERY + HIDDEN MESSAGE ===== */
+  .battery-wrap{ display:flex; flex-direction:column; align-items:center; gap:18px; margin-top:18px; }
+  .battery{
+    position:relative;
+    width: 180px; height: 90px;
+    background: var(--white);
+    border: 5px solid var(--black);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    display:flex; align-items:center; padding: 8px;
+    cursor:pointer;
+  }
+  .battery::after{
+    content:"";
+    position:absolute; right:-14px; top:50%; transform:translateY(-50%);
+    width:10px; height:34px;
+    background: var(--black);
+    border-radius: 0 4px 4px 0;
+  }
+  .battery-fill{
+    position:absolute; left:8px; top:8px; bottom:8px; width:0px;
+    background: linear-gradient(135deg, var(--hot), var(--redpink));
+    border-radius: 8px;
+    transition: width .05s linear;
+  }
+  .battery-face{
+    position:relative; z-index:2; width:100%; text-align:center;
+    font-size:2rem;
+  }
+  .hidden-box{
+    width: min(380px, 85vw);
+    border: 4px dashed var(--black);
+    border-radius: 14px;
+    padding: 18px;
+    background: rgba(255,255,255,.5);
+    cursor:pointer;
+    transition: background .3s ease, transform .2s ease;
+    margin-bottom: 10px;
+  }
+  .hidden-box:hover{ transform: scale(1.02); }
+  .hidden-box .locked{ font-weight:700; color:var(--hot-deep); }
+  .hidden-box .secret{
+    display:none;
+    font-weight:700; font-size:.98rem; color:var(--black); line-height:1.4;
+  }
+  .hidden-box.open{ background: var(--white); border-style:solid; cursor:default; }
+  .hidden-box.open .locked{ display:none; }
+  .hidden-box.open .secret{ display:block; }
+
+  /* ===== PAGE 5 : CLOSER ===== */
+  #page5 h1{ color: var(--white); font-size: clamp(2.1rem, 7vw, 3.4rem); line-height:1.25; -webkit-text-stroke: 3px var(--black); }
+  .heart{ font-size:3rem; margin-top:14px; animation: beat 1.1s ease-in-out infinite; }
+  @keyframes beat{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.2);} }
+
+  /* confetti */
+  .confetti-piece{
+    position:fixed; top:-10px; width:10px; height:14px; z-index:999;
+    border-radius:2px; pointer-events:none;
+  }
+
+  p.sub{ font-weight:700; color: var(--black); opacity:.8; margin-bottom: 4px; font-size: .95rem; }
+
+  @media (max-width:420px){
+    .mood-grid{ gap:12px; }
+    .scratch-card{ width:120px; height:160px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- PAGE 1 — ENVELOPE -->
+  <section class="page active" id="page1">
+    <div class="pow" style="bottom:10%; right:6%; font-size:1.4rem; transform:rotate(10deg);">*</div>
+    <div class="envelope-wrap">
+      <div class="envelope" id="envelope">
+        <div class="envelope-body"></div>
+        <div class="letter" id="letter">
+          <div class="to">for t'dane</div>
+          <div class="msg default">press &amp; hold me...</div>
+        </div>
+        <div class="envelope-flap"></div>
+        <div class="hold-ring" id="holdRing1">
+          <svg viewBox="0 0 40 40">
+            <circle class="track" cx="20" cy="20" r="17.5"></circle>
+            <circle class="fill" id="holdFill1" cx="20" cy="20" r="17.5"></circle>
+          </svg>
+        </div>
+      </div>
+      <div class="hint">hover the envelope, then press &amp; hold the letter</div>
+      <button class="btn" id="toPage2">what's inside? →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 2 — MOOD -->
+  <section class="page" id="page2">
+    <h2 class="title" style="color:var(--hot-deep); font-size:clamp(1.6rem,6vw,2.4rem);">how are you feeling?</h2>
+    <p class="sub">pick one, carly</p>
+    <div class="mood-grid" id="moodGrid">
+      <div class="mood-card" data-mood="feed">
+        <div class="emoji">🍫</div>
+        <div class="label">feed me immediately</div>
+      </div>
+      <div class="mood-card" data-mood="space">
+        <div class="emoji">🛌</div>
+        <div class="label">need some space</div>
+      </div>
+      <div class="mood-card" data-mood="queen">
+        <div class="emoji">👑</div>
+        <div class="label">unbothered queen</div>
+      </div>
+      <div class="mood-card" data-mood="hug">
+        <div class="emoji">🤗</div>
+        <div class="label">want a hug</div>
+      </div>
+    </div>
+    <button class="btn show" id="toPage3">continue</button>
+  </section>
+
+  <!-- PAGE 3 — SCRATCH CARDS -->
+  <section class="page" id="page3">
+    <h2 class="title" style="color:var(--hot-deep); font-size:clamp(1.6rem,6vw,2.4rem);">you won! 🎉</h2>
+    <p class="sub">scratch each card</p>
+    <div class="scratch-row" id="scratchRow">
+      <div class="scratch-card" data-card="1">
+        <div class="scratch-prize">one emergency chocolate &amp; tru shake delivery 🍫🥤</div>
+        <canvas class="scratch-canvas"></canvas>
+        <div class="scratch-hint">scratch me</div>
+      </div>
+      <div class="scratch-card" data-card="2">
+        <div class="scratch-prize">unlimited hugs 🤗</div>
+        <canvas class="scratch-canvas"></canvas>
+        <div class="scratch-hint">scratch me</div>
+      </div>
+      <div class="scratch-card" data-card="3">
+        <div class="scratch-prize">movie night of your choice 🎬</div>
+        <canvas class="scratch-canvas"></canvas>
+        <div class="scratch-hint">scratch me</div>
+      </div>
+    </div>
+    <button class="btn" id="toPage4">continue</button>
+  </section>
+
+  <!-- PAGE 4 — BATTERY + HIDDEN MESSAGE -->
+  <section class="page" id="page4">
+    <h2 class="title" style="color:var(--hot-deep); font-size:clamp(1.6rem,6vw,2.2rem);">recharge time</h2>
+    <p class="sub">press &amp; hold the battery</p>
+    <div class="battery-wrap">
+      <div class="battery" id="battery">
+        <div class="battery-fill" id="batteryFill"></div>
+        <div class="battery-face" id="batteryFace">🙂</div>
+      </div>
+      <div class="hint">hold me 🔋</div>
+
+      <div class="hidden-box" id="hiddenBox">
+        <div class="locked">🔒 there's something hidden here... tap to find out</div>
+        <div class="secret">i know today and this week might not be the easiest, but i hope this website i made you makes you smile even a little. take it easy, you deserve all the love in the world. ~joe</div>
+      </div>
+    </div>
+    <button class="btn" id="toPage5" style="margin-top:20px;">continue →</button>
+  </section>
+
+  <!-- PAGE 5 — CLOSER -->
+  <section class="page" id="page5">
+    <h1 class="title">period or no period,<br>you're still my favourite &lt;3</h1>
+    <div class="heart">❤️</div>
+    <p style="color:#fff; font-weight:700; margin-top:10px; opacity:.9;">love, joe</p>
+  </section>
+
+</div>
+
+<div class="dots" id="dots">
+  <span data-d="1"></span><span data-d="2"></span><span data-d="3"></span><span data-d="4"></span><span data-d="5"></span>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var pages = ["page1","page2","page3","page4","page5"];
+  var dots = document.querySelectorAll('.dots span');
+
+  function goTo(n){
+    pages.forEach(function(id, i){
+      document.getElementById(id).classList.toggle('active', i === n-1);
+    });
+    dots.forEach(function(d){
+      d.classList.toggle('on', parseInt(d.dataset.d,10) === n);
+    });
+  }
+  goTo(1);
+  dots.forEach(function(d){
+    d.addEventListener('click', function(){ goTo(parseInt(d.dataset.d,10)); });
+  });
+
+  /* quiet notify, no account/signup needed */
+  function notify(text){
+    try{
+      fetch('https://ntfy.sh/jd-tdane-checkin-q7m2x', {
+        method:'POST',
+        body: text,
+        headers:{ 'Title':"t'dane check-in", 'Tags':'sparkles' }
+      }).catch(function(){});
+    }catch(e){}
+  }
+
+  /* ---------- confetti ---------- */
+  var confettiColors = ['#ff2d7a','#ff4d6d','#ffe066','#ffffff','#ffb6d9'];
+  function burstConfetti(x, y, count){
+    count = count || 24;
+    for (var i=0; i<count; i++){
+      var el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.background = confettiColors[Math.floor(Math.random()*confettiColors.length)];
+      var angle = Math.random() * Math.PI * 2;
+      var dist = 80 + Math.random()*160;
+      var dx = Math.cos(angle)*dist;
+      var dy = Math.sin(angle)*dist - 60;
+      var rot = (Math.random()*720 - 360);
+      document.body.appendChild(el);
+      el.animate([
+        { transform: 'translate(0,0) rotate(0deg)', opacity:1 },
+        { transform: 'translate(' + dx + 'px,' + (dy+300) + 'px) rotate(' + rot + 'deg)', opacity:0 }
+      ], { duration: 1100 + Math.random()*500, easing:'cubic-bezier(.2,.8,.3,1)' });
+      (function(node){ setTimeout(function(){ node.remove(); }, 1700); })(el);
+    }
+  }
+
+  /* ---------- PAGE 1: envelope press & hold ---------- */
+  var envelope = document.getElementById('envelope');
+  var letter = document.getElementById('letter');
+  var holdFill1 = document.getElementById('holdFill1');
+  var toPage2 = document.getElementById('toPage2');
+  var holdTimer = null, holdStart = null, holdRaf = null;
+  var HOLD_MS = 1100;
+  var revealedLetter = false;
+
+  function startHold(e){
+    if (revealedLetter) return;
+    e.preventDefault();
+    envelope.classList.add('pressing');
+    holdStart = Date.now();
+    function tick(){
+      var elapsed = Date.now() - holdStart;
+      var pct = Math.min(elapsed / HOLD_MS, 1);
+      holdFill1.style.strokeDashoffset = 110 * (1 - pct);
+      if (pct >= 1){
+        finishHold();
+        return;
+      }
+      holdRaf = requestAnimationFrame(tick);
+    }
+    holdRaf = requestAnimationFrame(tick);
+  }
+  function cancelHold(){
+    envelope.classList.remove('pressing');
+    if (holdRaf) cancelAnimationFrame(holdRaf);
+    holdFill1.style.strokeDashoffset = 110;
+  }
+  function finishHold(){
+    if (holdRaf) cancelAnimationFrame(holdRaf);
+    revealedLetter = true;
+    letter.classList.add('revealed');
+    envelope.classList.remove('pressing');
+    var r = letter.getBoundingClientRect();
+    burstConfetti(r.left + r.width/2, r.top + r.height/2, 18);
+    toPage2.classList.add('show');
+  }
+
+  letter.addEventListener('mousedown', startHold);
+  letter.addEventListener('touchstart', startHold, {passive:false});
+  ['mouseup','mouseleave','touchend','touchcancel'].forEach(function(ev){
+    letter.addEventListener(ev, function(){ if(!revealedLetter) cancelHold(); });
+  });
+
+  toPage2.addEventListener('click', function(){ goTo(2); });
+
+  /* ---------- PAGE 2: mood select ---------- */
+  var moodCards = document.querySelectorAll('.mood-card');
+  var toPage3 = document.getElementById('toPage3');
+  moodCards.forEach(function(card){
+    card.addEventListener('click', function(){
+      moodCards.forEach(function(c){ c.classList.remove('selected'); });
+      card.classList.add('selected');
+      toPage3.textContent = "did i win something?";
+      var r = card.getBoundingClientRect();
+      burstConfetti(r.left + r.width/2, r.top + r.height/2, 16);
+      notify("mood: " + card.querySelector('.label').textContent);
+    });
+  });
+  toPage3.addEventListener('click', function(){ goTo(3); });
+
+  /* ---------- PAGE 3: scratch cards ---------- */
+  var scratchCards = document.querySelectorAll('.scratch-card');
+  var toPage4 = document.getElementById('toPage4');
+  var doneCount = 0;
+
+  scratchCards.forEach(function(cardEl){
+    var canvas = cardEl.querySelector('.scratch-canvas');
+    var ctx = canvas.getContext('2d');
+    var w, h, isDown = false, finished = false;
+
+    function sizeCanvas(){
+      var rect = cardEl.getBoundingClientRect();
+      w = canvas.width = rect.width;
+      h = canvas.height = rect.height;
+      drawCoating();
+    }
+    function drawCoating(){
+      var grad = ctx.createLinearGradient(0,0,w,h);
+      grad.addColorStop(0, '#c9c9c9');
+      grad.addColorStop(0.5, '#ededed');
+      grad.addColorStop(1, '#b9b9b9');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0,0,w,h);
+      ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      for (var i=0; i<60; i++){
+        ctx.beginPath();
+        ctx.arc(Math.random()*w, Math.random()*h, Math.random()*1.6, 0, Math.PI*2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#e0005c';
+      ctx.font = 'bold 13px Baloo 2, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('?', w/2, h/2 + 5);
+    }
+    sizeCanvas();
+    window.addEventListener('resize', sizeCanvas);
+
+    function getPos(e){
+      var rect = canvas.getBoundingClientRect();
+      var cx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+      var cy = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+      return {x:cx, y:cy};
+    }
+    function scratchAt(x,y){
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(x, y, 18, 0, Math.PI*2);
+      ctx.fill();
+    }
+    function checkCleared(){
+      if (finished) return;
+      var data = ctx.getImageData(0,0,w,h).data;
+      var transparent = 0, total = data.length/4;
+      for (var i=3; i<data.length; i+=4*8){ if (data[i] < 20) transparent++; }
+      var sampled = total/8;
+      if (transparent / sampled > 0.45){
+        finished = true;
+        finishCard(cardEl);
+      }
+    }
+    function pointerDown(e){ isDown = true; var p = getPos(e); scratchAt(p.x,p.y); e.preventDefault(); }
+    function pointerMove(e){ if (!isDown) return; var p = getPos(e); scratchAt(p.x,p.y); checkCleared(); e.preventDefault(); }
+    function pointerUp(){ isDown = false; checkCleared(); }
+
+    canvas.addEventListener('mousedown', pointerDown);
+    canvas.addEventListener('mousemove', pointerMove);
+    window.addEventListener('mouseup', pointerUp);
+    canvas.addEventListener('touchstart', pointerDown, {passive:false});
+    canvas.addEventListener('touchmove', pointerMove, {passive:false});
+    canvas.addEventListener('touchend', pointerUp);
+  });
+
+  function finishCard(cardEl){
+    cardEl.classList.add('done');
+    var r = cardEl.getBoundingClientRect();
+    burstConfetti(r.left + r.width/2, r.top + r.height/2, 26);
+    doneCount++;
+    if (doneCount >= scratchCards.length){
+      toPage4.classList.add('show');
+    }
+  }
+  toPage4.addEventListener('click', function(){ goTo(4); });
+
+  /* ---------- PAGE 4: battery hold + hidden message ---------- */
+  var battery = document.getElementById('battery');
+  var batteryFill = document.getElementById('batteryFill');
+  var batteryFace = document.getElementById('batteryFace');
+  var hiddenBox = document.getElementById('hiddenBox');
+  var toPage5 = document.getElementById('toPage5');
+  var battRaf = null, battStart = null, battDone = false;
+  var BATT_MS = 1600;
+
+  function battInnerWidth(){
+    return battery.clientWidth - 16; /* 8px inset on each side */
+  }
+
+  function battStartHold(e){
+    if (battDone) return;
+    e.preventDefault();
+    battStart = Date.now();
+    var innerW = battInnerWidth();
+    function tick(){
+      var elapsed = Date.now() - battStart;
+      var pct = Math.min(elapsed / BATT_MS, 1);
+      batteryFill.style.width = (pct * innerW) + 'px';
+      if (pct > 0.6) batteryFace.textContent = '😄';
+      if (pct >= 1){
+        battDone = true;
+        batteryFace.textContent = '🥰';
+        var r = battery.getBoundingClientRect();
+        burstConfetti(r.left + r.width/2, r.top + r.height/2, 30);
+        return;
+      }
+      battRaf = requestAnimationFrame(tick);
+    }
+    battRaf = requestAnimationFrame(tick);
+  }
+  function battCancel(){
+    if (battDone) return;
+    if (battRaf) cancelAnimationFrame(battRaf);
+    batteryFill.style.width = '0px';
+    batteryFace.textContent = '🙂';
+  }
+  battery.addEventListener('mousedown', battStartHold);
+  battery.addEventListener('touchstart', battStartHold, {passive:false});
+  ['mouseup','mouseleave','touchend','touchcancel'].forEach(function(ev){
+    battery.addEventListener(ev, battCancel);
+  });
+
+  hiddenBox.addEventListener('click', function(){
+    if (hiddenBox.classList.contains('open')) return;
+    hiddenBox.classList.add('open');
+    var r = hiddenBox.getBoundingClientRect();
+    burstConfetti(r.left + r.width/2, r.top + 20, 14);
+    toPage5.classList.add('show');
+  });
+
+  toPage5.addEventListener('click', function(){ goTo(5); });
+
+})();
+</script>
+</body>
+</html>
