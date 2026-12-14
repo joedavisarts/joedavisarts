@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Content Collaboration Proposal – Nutri.motion</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pink:#F4B8C8;
+  --blush:#FDE8EF;
+  --deep-pink:#E8789A;
+  --hot:#D4527A;
+  --purple:#C9A8D4;
+  --lavender:#EDE0F5;
+  --white:#FFFBFD;
+  --soft-white:#FFF5F8;
+  --text:#2A1A22;
+  --muted:#8A6070;
+  --grad2:linear-gradient(135deg,#E8789A,#C9A8D4);
+  --grad1:linear-gradient(135deg,#FDE8EF 0%,#EDE0F5 50%,#FDE8EF 100%);
+}
+html{scroll-behavior:smooth}
+body{background:var(--white);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;overflow-x:hidden}
+
+/* GATE */
+.gate{position:fixed;inset:0;background:var(--grad2);display:flex;align-items:center;justify-content:center;z-index:999;padding:24px}
+.gate-card{background:rgba(255,255,255,0.95);border-radius:28px;padding:48px 40px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.2)}
+.gate-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;margin-bottom:8px;color:var(--text)}
+.gate-sub{font-size:12px;color:var(--muted);margin-bottom:28px;letter-spacing:0.05em}
+.gate-input{width:100%;padding:14px 16px;border-radius:14px;border:1.5px solid var(--pink);font-size:14px;font-family:'DM Sans',sans-serif;margin-bottom:14px;outline:none;color:var(--text)}
+.gate-input:focus{border-color:var(--hot)}
+.gate-btn{width:100%;padding:14px 16px;border-radius:14px;border:none;background:var(--grad2);color:white;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif}
+.gate-error{font-size:11px;color:var(--hot);margin-top:12px;min-height:14px}
+.locked body{overflow:hidden}
+
+/* HERO */
+.hero{min-height:70vh;background:#FFF5F8;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:100px 80px 60px}
+.hero-blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.5;pointer-events:none}
+.hero-blob-1{width:600px;height:600px;background:var(--pink);top:-220px;right:-120px}
+.hero-blob-2{width:400px;height:400px;background:var(--lavender);bottom:-140px;left:-120px}
+.hero-tag{display:inline-flex;align-items:center;gap:10px;background:white;border:1.5px solid var(--pink);border-radius:100px;padding:8px 18px;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--hot);margin-bottom:28px;width:fit-content;position:relative;z-index:2}
+.hero-tag span{width:6px;height:6px;border-radius:50%;background:var(--deep-pink);display:inline-block}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(38px,5vw,64px);font-weight:700;line-height:1.05;color:var(--text);margin-bottom:16px;letter-spacing:-0.02em;position:relative;z-index:2;max-width:760px}
+.hero-title em{font-style:italic;font-weight:400;background:var(--grad2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{font-size:15px;line-height:1.85;color:var(--muted);max-width:560px;position:relative;z-index:2}
+
+/* SECTIONS */
+section{padding:80px 80px}
+.section-pill{display:inline-flex;align-items:center;gap:8px;background:var(--blush);border-radius:100px;padding:6px 16px;font-size:10px;letter-spacing:0.25em;text-transform:uppercase;color:var(--hot);margin-bottom:24px}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(28px,3.5vw,42px);font-weight:700;line-height:1.1;letter-spacing:-0.02em;margin-bottom:28px}
+.section-title em{font-style:italic;font-weight:400;color:var(--deep-pink)}
+.section-body{font-size:15px;line-height:1.9;color:var(--muted);max-width:680px}
+.section-body p+p{margin-top:16px}
+
+/* OVERVIEW (alt background) */
+.alt{background:var(--grad1)}
+
+/* STORY / CONCEPT GRID */
+.concepts{background:white}
+.concept-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:8px}
+.concept-card{background:#FFF5F8;border-radius:20px;padding:28px 24px;border:1.5px solid var(--blush);transition:all 0.3s}
+.concept-card:hover{border-color:var(--pink);transform:translateY(-4px);box-shadow:0 12px 36px rgba(212,82,122,0.1)}
+.concept-num{font-family:'Playfair Display',serif;font-size:26px;font-style:italic;color:var(--pink);margin-bottom:12px;display:block}
+.concept-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:8px;letter-spacing:0.01em}
+.concept-desc{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* LABEL / VALUE LIST (visual direction + deliverables) */
+.listsec{background:#FFF5F8}
+.del-list{margin-top:8px;display:flex;flex-direction:column;gap:10px}
+.del-row{background:white;border:1.5px solid var(--blush);border-radius:14px;display:grid;grid-template-columns:190px 1fr;gap:12px;padding:16px 24px;align-items:center}
+.del-label{color:var(--hot);font-weight:500;letter-spacing:0.05em;text-transform:uppercase;font-size:11px;white-space:nowrap}
+.del-value{color:var(--muted);font-size:13px}
+
+/* OBJECTIVES */
+.objectives{background:white}
+.obj-list{list-style:none;margin-top:8px;display:flex;flex-direction:column;gap:10px;max-width:680px}
+.obj-list li{background:#FFF5F8;border:1.5px solid var(--blush);border-radius:14px;padding:16px 22px;font-size:13px;color:var(--muted);line-height:1.6;display:flex;align-items:flex-start;gap:12px}
+.obj-list li::before{content:'○';color:var(--hot);flex-shrink:0;margin-top:1px}
+
+/* NEXT STEPS / CONTACT */
+.contact{background:var(--grad2);padding:100px 80px;text-align:center;position:relative;overflow:hidden}
+.contact::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;background:rgba(255,255,255,0.07);top:-300px;left:50%;transform:translateX(-50%)}
+.contact-inner{position:relative;z-index:1}
+.contact .section-pill{background:rgba(255,255,255,0.2);color:white;margin-left:auto;margin-right:auto;display:inline-flex}
+.contact .section-title{color:white}
+.contact .section-title em{color:rgba(255,255,255,0.7);-webkit-text-fill-color:rgba(255,255,255,0.7)}
+.next-list{list-style:none;max-width:520px;margin:40px auto 0;text-align:left;display:flex;flex-direction:column;gap:14px}
+.next-list li{background:rgba(255,255,255,0.18);backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,0.3);border-radius:16px;padding:16px 22px;font-size:13px;color:white;display:flex;align-items:center;gap:12px}
+.next-list li::before{content:'○';color:rgba(255,255,255,0.7)}
+.closing{margin-top:48px;font-family:'Playfair Display',serif;font-size:17px;font-style:italic;color:rgba(255,255,255,0.7);max-width:480px;margin-left:auto;margin-right:auto;line-height:1.7}
+.signoff{margin-top:36px;font-size:13px;color:rgba(255,255,255,0.75);letter-spacing:0.05em}
+
+@media(max-width:900px){
+  section{padding:56px 24px}
+  .hero{padding:80px 24px 48px}
+  .concept-grid{grid-template-columns:1fr}
+  .del-row{grid-template-columns:1fr;gap:4px;padding:18px 20px}
+}
+</style>
+</head>
+<body class="locked">
+
+<!-- PASSWORD GATE -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-title">Private Proposal</div>
+    <div class="gate-sub">This page is for Nutri.motion only.</div>
+    <input type="password" class="gate-input" id="gate-pass" placeholder="Enter password" autocomplete="off">
+    <button class="gate-btn" onclick="checkPass()">Unlock</button>
+    <div class="gate-error" id="gate-error"></div>
+  </div>
+</div>
+
+<div id="content" style="display:none">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-blob hero-blob-1"></div>
+  <div class="hero-blob hero-blob-2"></div>
+  <div class="hero-tag"><span></span> Content Collaboration Proposal</div>
+  <h1 class="hero-title">Busy Days. <em>Better Meals.</em></h1>
+  <p class="hero-desc">A lifestyle campaign concept for Nutri.motion, created by T'Dane Gordon.</p>
+</div>
+
+<!-- CAMPAIGN OVERVIEW -->
+<section class="alt">
+  <div class="section-pill">Campaign Overview</div>
+  <h2 class="section-title">The <em>Concept</em></h2>
+  <div class="section-body">
+    <p>Busy Days. Better Meals. is a lifestyle-led promotional video concept built around a familiar challenge: balancing an active lifestyle and a full calendar while still making time for convenient, thoughtfully prepared meals. The video follows T'Dane through a busy week-planning moment and introduces Nutri.motion as a practical meal-prep option for days when preparing food may not fit into the schedule.</p>
+    <p>Rather than presenting the service as a traditional food review, the concept uses relatable storytelling, cinematic food visuals and a direct introduction from the business owner to show how the five-meal package can fit into everyday life.</p>
+  </div>
+</section>
+
+<!-- THE CREATIVE STORY -->
+<section class="concepts">
+  <div class="section-pill">The Creative Story</div>
+  <h2 class="section-title">How It <em>Unfolds</em></h2>
+  <div class="concept-grid">
+    <div class="concept-card">
+      <span class="concept-num">01</span>
+      <div class="concept-name">The Active Start</div>
+      <div class="concept-desc">The video opens with T'Dane returning from a workout at the gym or a run along the Palisadoes strip, establishing an active, on-the-go lifestyle before transitioning into the question of what to prepare for the week.</div>
+    </div>
+    <div class="concept-card">
+      <span class="concept-num">02</span>
+      <div class="concept-name">The Calendar Check</div>
+      <div class="concept-desc">At home, T'Dane opens her laptop and reviews the upcoming week's calendar. Meetings, work, content creation and appointments fill the schedule.</div>
+    </div>
+    <div class="concept-card">
+      <span class="concept-num">03</span>
+      <div class="concept-name">The Moment of Realization</div>
+      <div class="concept-desc">A relatable moment of uncertainty follows: with so much happening, how will she manage meals without relying on last-minute takeout or finding time to cook every day?</div>
+    </div>
+    <div class="concept-card">
+      <span class="concept-num">04</span>
+      <div class="concept-name">The Nutri.motion Message</div>
+      <div class="concept-desc">A notification from Nutri.motion appears, introducing the service: <em style="color:var(--hot)">"Busy week ahead? Let Nutri.motion help make mealtime easier."</em></div>
+    </div>
+    <div class="concept-card">
+      <span class="concept-num">05</span>
+      <div class="concept-name">The Brand Introduction</div>
+      <div class="concept-desc">T'Dane meets the owner of Nutri.motion and receives the five-meal package, with the owner introducing the meals and the service's approach.</div>
+    </div>
+    <div class="concept-card">
+      <span class="concept-num">06</span>
+      <div class="concept-name">The Food Experience</div>
+      <div class="concept-desc">Cinematic close-ups showcase the meals, ingredients, presentation and serving details, as T'Dane incorporates them into her week.</div>
+    </div>
+  </div>
+  <div class="concept-grid" style="grid-template-columns:1fr;margin-top:16px">
+    <div class="concept-card">
+      <span class="concept-num">07</span>
+      <div class="concept-name">The Close</div>
+      <div class="concept-desc">The video closes with a clear brand moment and an invitation for viewers to learn more about Nutri.motion's meal-prep service. The final message reinforces the campaign idea: a busy schedule does not have to make mealtime more complicated.</div>
+    </div>
+  </div>
+</section>
+
+<!-- VISUAL DIRECTION -->
+<section class="listsec">
+  <div class="section-pill">Visual Direction</div>
+  <h2 class="section-title">Look <em>&amp;</em> Feel</h2>
+  <div class="del-list">
+    <div class="del-row"><div class="del-label">Style</div><div class="del-value">Cinematic, polished and lifestyle-focused, with a natural, relatable tone</div></div>
+    <div class="del-row"><div class="del-label">Opening Visuals</div><div class="del-value">Gym or outdoor running footage, arriving home, opening a laptop to review the week</div></div>
+    <div class="del-row"><div class="del-label">Brand Integration</div><div class="del-value">A message notification, followed by a face-to-face introduction with the Nutri.motion owner</div></div>
+    <div class="del-row"><div class="del-label">Food Visuals</div><div class="del-value">Close-up shots of the meals, packaging, ingredients and serving moments</div></div>
+    <div class="del-row"><div class="del-label">Overall Feel</div><div class="del-value">A mini-commercial that tells a story, showcases the service and keeps the food at the centre</div></div>
+  </div>
+</section>
+
+<!-- DELIVERABLES -->
+<section class="concepts">
+  <div class="section-pill">Deliverables</div>
+  <h2 class="section-title">Format <em>&amp;</em> Scope</h2>
+  <div class="del-list">
+    <div class="del-row"><div class="del-label">Main Content</div><div class="del-value">One Instagram Reel, approximately 45–75 seconds, telling the full campaign story</div></div>
+    <div class="del-row"><div class="del-label">Supporting Content</div><div class="del-value">A small series of Instagram Stories featuring the package, selected meals and the creator's experience</div></div>
+    <div class="del-row"><div class="del-label">Tagging</div><div class="del-value">Nutri.motion tagged in the agreed published content</div></div>
+  </div>
+</section>
+
+<!-- OBJECTIVES -->
+<section class="objectives">
+  <div class="section-pill">Campaign Objectives</div>
+  <h2 class="section-title">What This <em>Achieves</em></h2>
+  <ul class="obj-list">
+    <li>Introduce Nutri.motion to audiences through a relatable everyday situation</li>
+    <li>Showcase the five-meal package and explain how the service may support customers with busy schedules</li>
+    <li>Build awareness and encourage viewers to explore the company's meal-prep options</li>
+    <li>Create engaging, reusable social content that reflects the brand's service and personality</li>
+  </ul>
+</section>
+
+<!-- NEXT STEPS -->
+<section class="contact">
+  <div class="contact-inner">
+    <div class="section-pill">To Confirm</div>
+    <h2 class="section-title">Next Steps</h2>
+    <ul class="next-list">
+      <li>Confirm the meal package to be featured</li>
+      <li>Confirm filming arrangements with the owner</li>
+      <li>Confirm posting timeline</li>
+      <li>Confirm compensation or gifted-service arrangement</li>
+      <li>Confirm any revision requests</li>
+      <li>Confirm whether Nutri.motion would like organic reposting or separate paid advertising usage</li>
+    </ul>
+    <p class="closing">A busy schedule doesn't have to make mealtime more complicated, and this is a story built to show exactly that.</p>
+    <p class="signoff">Prepared by T'Dane Gordon &middot; Lifestyle &middot; Food &middot; Wellness &middot; Content Creation</p>
+  </div>
+</section>
+
+</div>
+
+<script>
+function checkPass(){
+  var input = document.getElementById('gate-pass').value;
+  var correct = "nutrimotion2027";
+  if(input.toLowerCase() === correct){
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('content').style.display = 'block';
+    document.body.classList.remove('locked');
+    try{ sessionStorage.setItem('nm_unlocked','1'); }catch(e){}
+  } else {
+    document.getElementById('gate-error').textContent = "that's not it, try again";
+  }
+}
+document.getElementById('gate-pass').addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){ checkPass(); }
+});
+try{
+  if(sessionStorage.getItem('nm_unlocked') === '1'){
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('content').style.display = 'block';
+    document.body.classList.remove('locked');
+  }
+}catch(e){}
+</script>
+
+</body>
+</html>
